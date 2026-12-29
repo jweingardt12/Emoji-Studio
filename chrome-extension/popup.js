@@ -947,7 +947,11 @@ function initializeCreateTab() {
     await handleFiles(files);
   }
   
-  async function handleFiles(files) {
+  async function handleFiles(fileList) {
+    // Copy before the first await: the file input is reset right after this call,
+    // which empties its live FileList.
+    const files = Array.from(fileList);
+
     // Check if connected to a workspace first
     await loadDataFromStorage();
     if (Object.keys(capturedData).length === 0) {
@@ -961,7 +965,7 @@ function initializeCreateTab() {
       return;
     }
     
-    const validFiles = Array.from(files).filter(file => {
+    const validFiles = files.filter(file => {
       const isImage = file.type.startsWith('image/');
       const isVideo = file.type.startsWith('video/');
       const isGif = file.type === 'image/gif';

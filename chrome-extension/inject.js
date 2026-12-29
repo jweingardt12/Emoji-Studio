@@ -160,7 +160,12 @@
   const urlParams = new URLSearchParams(window.location.search);
   const syncStarting = urlParams.get('syncStarting') === 'true';
 
-  if (!syncStarting) {
+  // If the user just cleared app data, don't auto-sync extension data back
+  const dataClearPending = sessionStorage.getItem('emoji-studio-data-cleared');
+  if (dataClearPending) {
+    sessionStorage.removeItem('emoji-studio-data-cleared');
+    console.log('[Inject] Data clear detected, skipping auto-sync');
+  } else if (!syncStarting) {
     // Normal page load - check after short delay
     setTimeout(() => {
       checkForSyncedData({ withAck: false }); // Don't require ack for initial load

@@ -10,9 +10,14 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { type, ...payload } = body
 
+    if (!Object.hasOwn(WEBHOOK_URLS, type)) {
+      return NextResponse.json({ error: "Unknown webhook type" }, { status: 400 })
+    }
+
     const webhookUrl = WEBHOOK_URLS[type]
     if (!webhookUrl) {
-      return NextResponse.json({ error: "Unknown webhook type" }, { status: 400 })
+      console.error(`[webhook-relay] No URL configured for "${type}". Set its WEBHOOK_*_URL environment variable.`)
+      return NextResponse.json({ error: "Webhook not configured" }, { status: 503 })
     }
 
     const response = await fetch(webhookUrl, {

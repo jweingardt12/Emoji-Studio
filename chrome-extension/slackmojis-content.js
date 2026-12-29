@@ -127,6 +127,7 @@ function createAddButton(emojiUrl, emojiName, metadata = {}) {
         plusSpan.textContent = '✗';
         button.style.background = '#dc2626';
         button.title = 'No Slack workspace connected';
+        createToast('Connect Slack first', 'Open the extension and sync your workspace, then try again', false);
         setTimeout(() => {
           plusSpan.textContent = '+';
           button.style.background = '#1a1a1a';
@@ -213,7 +214,7 @@ function createAddButton(emojiUrl, emojiName, metadata = {}) {
 }
 
 // Create toast notification
-function createToast(message, type = 'success') {
+function createToast(title = 'Emoji added!', detail = 'Ready to send to Emoji Studio', showOpenButton = true) {
   // Remove any existing toast
   const existingToast = document.querySelector('.emoji-studio-toast');
   if (existingToast) {
@@ -241,8 +242,8 @@ function createToast(message, type = 'success') {
   toast.innerHTML = `
     ${logoHtml}
     <div style="flex: 1;">
-      <div style="font-weight: 600;">Emoji added!</div>
-      <div style="font-size: 0.875rem; opacity: 0.8;">Ready to send to Emoji Studio</div>
+      <div style="font-weight: 600;">${title}</div>
+      <div style="font-size: 0.875rem; opacity: 0.8;">${detail}</div>
     </div>
     <button class="emoji-studio-toast-button">Open Extension</button>
   `;
@@ -269,6 +270,7 @@ function createToast(message, type = 'success') {
   const button = toast.querySelector('.emoji-studio-toast-button');
   button.type = 'button';
   button.style.cssText = `
+    ${showOpenButton ? '' : 'display: none;'}
     background: white;
     color: #1a1a1a;
     border: none;
